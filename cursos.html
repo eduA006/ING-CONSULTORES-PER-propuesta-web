@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Catálogo de cursos y diplomados de ING CONSULTORES PERÚ. Opciones en modalidad presencial y virtual." />
+  <meta name="keywords" content="cursos profesionales, diplomados, virtual, presencial, capacitación" />
+  <title>Catálogo de Cursos | ING CONSULTORES PERÚ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Specific styles for the courses page to reuse variables from styles.css */
+    .courses-hero {
+      padding-top: 140px;
+      padding-bottom: 60px;
+      background: var(--grad-hero);
+      text-align: center;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .courses-hero h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 3rem;
+      color: white;
+      margin-bottom: 1rem;
+    }
+    .courses-hero p {
+      color: rgba(255, 255, 255, 0.8);
+      max-width: 600px;
+      margin: 0 auto;
+      font-size: 1.1rem;
+    }
+    .courses-filter {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    .filter-btn {
+      padding: 0.6rem 1.5rem;
+      border-radius: 50px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Inter', sans-serif;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: white;
+      color: var(--color-primary);
+      border-color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .course-list-section {
+      padding: 80px 0;
+      background: var(--bg-main);
+    }
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+    }
+    .course-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 2rem;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    .course-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--color-accent);
+    }
+    .course-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .course-card:hover::before {
+      opacity: 1;
+    }
+    .badge-container {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .course-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0.35rem 0.85rem;
+      background: rgba(96, 165, 250, 0.1);
+      color: var(--color-accent);
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .course-badge.virtual {
+      background: rgba(16, 185, 129, 0.1);
+      color: #10B981;
+    }
+    .course-badge.diplomado {
+      background: rgba(245, 158, 11, 0.1);
+      color: #F59E0B;
+    }
+    .course-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.35rem;
+      color: var(--text-main);
+      margin-bottom: 1rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .course-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1rem;
+      line-height: 1.6;
+    }
+    .course-topics {
+      margin-bottom: 1.5rem;
+      flex-grow: 1;
+    }
+    .course-topics strong {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      margin-bottom: 0.6rem;
+      font-family: 'Outfit', sans-serif;
+    }
+    .course-topics ul {
+      list-style: none;
+    }
+    .course-topics li {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .course-topics li::before {
+      content: '✓';
+      color: var(--color-primary);
+      font-weight: 800;
+    }
+    [data-theme="dark"] .course-topics strong { color: #E6EDF3; }
+    [data-theme="dark"] .course-topics li { color: #8B949E; }
+    [data-theme="dark"] .course-topics li::before { color: #58A6FF; }
+    .course-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-color);
+      margin-bottom: 1.5rem;
+    }
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+    .meta-item svg {
+      width: 16px;
+      height: 16px;
+      color: var(--color-accent);
+    }
+    .course-btn {
+      width: 100%;
+      text-align: center;
+      padding: 0.85rem;
+      background: transparent;
+      border: 1px solid var(--color-primary);
+      border-radius: 8px;
+      color: var(--color-primary);
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      font-family: 'Inter', sans-serif;
+    }
+    .course-btn:hover {
+      background: var(--color-primary);
+      color: white;
+    }
+
+    [data-theme="dark"] .course-btn {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+    [data-theme="dark"] .course-btn:hover {
+      background: var(--color-accent);
+      color: var(--color-bg);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== NAVIGATION ===================== -->
+  <nav id="main-nav" role="navigation" aria-label="Navegación principal">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo" id="nav-logo-link" aria-label="ING CONSULTORES PERÚ inicio">
+        <div class="logo-icon" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="8" fill="url(#logoGrad)"/>
+            <path d="M8 26V10h4l6 10 6-10h4v16h-4V17l-6 9-6-9v9H8z" fill="white"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="36" y2="36">
+                <stop offset="0%" stop-color="#1D4ED8"/>
+                <stop offset="100%" stop-color="#0A2342"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="logo-text">ING <strong>CONSULTORES</strong> <span class="logo-peru">PERÚ</span></span>
+      </a>
+
+      <ul class="nav-links" id="nav-links" role="list">
+        <li><a href="index.html#about" class="nav-link">Nosotros</a></li>
+        <li><a href="index.html#services" class="nav-link">Servicios</a></li>
+        <li><a href="index.html#presence" class="nav-link">Presencia</a></li>
+        <li><a href="index.html#stats" class="nav-link">Impacto</a></li>
+        <li><a href="index.html#timeline" class="nav-link">Historia</a></li>
+        <li><a href="index.html#testimonials" class="nav-link">Testimonios</a></li>
+        <li><a href="index.html#contact" class="nav-link nav-cta">Contáctanos</a></li>
+      </ul>
+
+      <!-- Theme Toggle Button -->
+      <button class="theme-toggle" id="theme-toggle-btn" aria-label="Cambiar a tema oscuro" title="Cambiar tema">
+        <svg class="theme-icon theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/>
+          <line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <svg class="theme-icon theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+
+      <button class="hamburger" id="hamburger-btn" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-links">
+        <span class="hamburger-bar"></span>
+        <span class="hamburger-bar"></span>
+        <span class="hamburger-bar"></span>
+      </button>
+    </div>
+  </nav>
+
+  <main>
+    <section class="courses-hero reveal-up">
+      <div class="container">
+        <h1>Catálogo de Programas</h1>
+        <p>Explora nuestra amplia oferta de cursos de formación profesional y diplomados especializados, disponibles tanto en modalidad virtual como presencial.</p>
+        
+        <div class="courses-filter">
+          <button class="filter-btn active">Todos los programas</button>
+          <button class="filter-btn">Presencial</button>
+          <button class="filter-btn">Virtual</button>
+          <button class="filter-btn">Diplomados</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="course-list-section">
+      <div class="container">
+        <div class="courses-grid">
+          
+          <!-- Course 1 -->
+          <article class="course-card reveal-up">
+            <div class="badge-container">
+              <span class="course-badge presencial">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                Presencial
+              </span>
+              <span class="course-badge diplomado">Diplomado</span>
+            </div>
+            <h3 class="course-title">Gestión de Seguridad y Salud en el Trabajo</h3>
+            <p class="course-desc">Programa especializado enfocado en el cumplimiento normativo, evaluación de riesgos, prevención de accidentes y diseño de planes SSOMA para el sector industrial y corporativo.</p>
+            <div class="course-topics">
+              <strong>Temario Principal:</strong>
+              <ul>
+                <li>Elaboración de Matriz IPERC</li>
+                <li>Legislación y Normativa (Ley 29783)</li>
+                <li>Planes de Contingencia y Emergencias</li>
+                <li>Auditorías del Sistema SSOMA</li>
+              </ul>
+            </div>
+            <div class="course-meta">
+              <div class="meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                4 Meses
+              </div>
+              <div class="meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                Cupos Limitados
+              </div>
+            </div>
+            <a href="#" class="course-btn">Más Información</a>
+          </article>
+
+          <!-- Course 2 -->
+          <article class="course-card reveal-up">
+            <div class="badge-container">
+              <span class="course-badge virtual">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                Virtual
+              </span>
+              <span class="course-badge">Curso Profesional</span>
+            </div>
+            <h3 class="course-title">AutoCAD y Modelado BIM (Revit)</h3>
+            <p class="course-desc">Aprende a diseñar y modelar en 2D y 3D utilizando las herramientas más exigidas en la industria de la construcción, arquitectura e ingeniería moderna.</p>
+            <div class="course-topics">
+              <strong>Temario Principal:</strong>
+              <ul>
+                <li>Dibujo e interfaces en AutoCAD 2D/3D</li>
+                <li>Fundamentos de la metodología BIM</li>
+                <li>Modelado Arquitectónico y Estructural</li>
+                <li>Generación de planos y metrados</li>
+              </ul>
+            </div>
+            <div class="course-meta">
+              <div class="meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                8 Semanas
+              </div>
+              <div class="meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                Certificado
+              </div>
+            </div>
+            <a href="#" class="course-btn">Más Información</a>
+          </article>
+
+          <!-- Course 3 -->
+          <article class="course-card reveal-up">
+            <div class="badge-container">
+              <span class="course-badge presencial">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                Sede Piura
+              </span>
+            </div>
+            <h3 class="course-title">Gestión Estratégica de Recursos Humanos</h3>
+            <p class="course-desc">Desarrolla habilidades directivas para atraer, retener y potenciar el talento en las organizaciones. Incluye módulos de evaluación de desempeño y clima laboral.</p>
+            <div class="course-topics">
+              <strong>Temario Principal:</strong>
+              <ul>
+                <li>Selección y Retención del Talento</li>
+                <li>Evaluación del Desempeño por Competencias</li>
+                <li>Clima y Cultura Organizacional</li>
+                <li>Legislación Laboral Peruana</li>
+              </ul>
+            </div>
+            <div class="course-meta">
+              <div class="meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                6 Semanas
+              </div>
+              <div class="meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                Destacado
+              </div>
+            </div>
+            <a href="#" class="course-btn">Más Información</a>
+          </article>
+
+          <!-- Course 4 -->
+          <article class="course-card reveal-up">
+            <div class="badge-container">
+              <span class="course-badge virtual">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                Virtual
+              </span>
+            </div>
+            <h3 class="course-title">Excel Avanzado y Power BI para Negocios</h3>
+            <p class="course-desc">Domina el análisis de datos masivos. Desde macros en Excel hasta la creación de dashboards interactivos con Power BI para una mejor toma de decisiones.</p>
+            <div class="course-topics">
+              <strong>Temario Principal:</strong>
+              <ul>
+                <li>Fórmulas Avanzadas y Tablas Dinámicas</li>
+                <li>Automatización con Macros (VBA)</li>
+                <li>Extracción de datos con Power Query</li>
+                <li>Dashboards Interactivos en Power BI</li>
+              </ul>
+            </div>
+            <div class="course-meta">
+              <div class="meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                5 Semanas
+              </div>
+              <div class="meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                Certificado
+              </div>
+            </div>
+            <a href="#" class="course-btn">Más Información</a>
+          </article>
+
+          <!-- Course 5 -->
+          <article class="course-card reveal-up">
+            <div class="badge-container">
+              <span class="course-badge presencial">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                Sede Talara
+              </span>
+              <span class="course-badge diplomado">Diplomado</span>
+            </div>
+            <h3 class="course-title">Ingeniería y Optimización de Procesos</h3>
+            <p class="course-desc">Capacitación teórica y práctica en la metodología Lean Six Sigma, mapeo de procesos, reducción de costos y mejora continua industrial.</p>
+            <div class="course-topics">
+              <strong>Temario Principal:</strong>
+              <ul>
+                <li>Mapeo y Diagnóstico de Procesos</li>
+                <li>Metodología Lean Six Sigma</li>
+                <li>Indicadores de Gestión (KPIs)</li>
+                <li>Gestión del Cambio Organizacional</li>
+              </ul>
+            </div>
+            <div class="course-meta">
+              <div class="meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                5 Meses
+              </div>
+              <div class="meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                Cupos Limitados
+              </div>
+            </div>
+            <a href="#" class="course-btn">Más Información</a>
+          </article>
+
+          <!-- Course 6 -->
+          <article class="course-card reveal-up">
+            <div class="badge-container">
+              <span class="course-badge virtual">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                Virtual
+              </span>
+              <span class="course-badge diplomado">Diplomado</span>
+            </div>
+            <h3 class="course-title">Gestión Ambiental y Evaluación de Impactos</h3>
+            <p class="course-desc">Estudia la normativa ambiental peruana, técnicas de remediación y formulación de Estudios de Impacto Ambiental (EIA) para el sector extractivo y productivo.</p>
+            <div class="course-topics">
+              <strong>Temario Principal:</strong>
+              <ul>
+                <li>Normativa Ambiental Peruana</li>
+                <li>Identificación de Aspectos Ambientales</li>
+                <li>Instrumentos de Gestión Ambiental</li>
+                <li>Planes de Manejo y Remediación</li>
+              </ul>
+            </div>
+            <div class="course-meta">
+              <div class="meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                4 Meses
+              </div>
+              <div class="meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                Certificado
+              </div>
+            </div>
+            <a href="#" class="course-btn">Más Información</a>
+          </article>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-top">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <div class="footer-logo">
+              <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <rect width="36" height="36" rx="8" fill="url(#footerLogoGrad)"/>
+                <path d="M8 26V10h4l6 10 6-10h4v16h-4V17l-6 9-6-9v9H8z" fill="white"/>
+                <defs>
+                  <linearGradient id="footerLogoGrad" x1="0" y1="0" x2="36" y2="36">
+                    <stop offset="0%" stop-color="#1D4ED8"/>
+                    <stop offset="100%" stop-color="#0A2342"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <span>ING CONSULTORES <strong>PERÚ</strong></span>
+            </div>
+            <p class="footer-tagline">Impulsando el Crecimiento Profesional en el Perú</p>
+            <p class="footer-desc">Institución líder en formación profesional y consultoría empresarial con presencia en todo el norte del Perú.</p>
+          </div>
+
+          <div class="footer-links-group">
+            <h4>Servicios</h4>
+            <ul>
+              <li><a href="index.html#services">Cursos Profesionales</a></li>
+              <li><a href="index.html#services">Cursos Virtuales</a></li>
+              <li><a href="index.html#services">Diplomados</a></li>
+              <li><a href="index.html#services">Recursos Humanos</a></li>
+              <li><a href="index.html#services">Psicología</a></li>
+              <li><a href="index.html#services">Consultoría</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-links-group">
+            <h4>Institución</h4>
+            <ul>
+              <li><a href="index.html#about">Quiénes Somos</a></li>
+              <li><a href="index.html#timeline">Nuestra Historia</a></li>
+              <li><a href="index.html#partnerships">Alianzas</a></li>
+              <li><a href="index.html#stats">Nuestro Impacto</a></li>
+              <li><a href="index.html#why-us">Por Qué Elegirnos</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-contact-info">
+            <h4>Contacto</h4>
+            <div class="footer-contact-items">
+              <div class="footer-contact-item">
+                <strong>Sedes:</strong> Talara | Piura | Enace
+              </div>
+              <div class="footer-contact-item">
+                <strong>Tel:</strong> +51 XXX XXX XXX
+              </div>
+              <div class="footer-contact-item">
+                <strong>Email:</strong> info@ingconsultoresperu.com
+              </div>
+              <div class="footer-contact-item">
+                <strong>Horario:</strong> Lun–Vie 8AM – 6PM
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <p>&copy; <span id="footer-year"></span> ING CONSULTORES PERÚ. Todos los derechos reservados.</p>
+        <div class="footer-bottom-links">
+          <a href="#">Política de Privacidad</a>
+          <a href="#">Términos de Uso</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== BACK TO TOP ===================== -->
+  <button id="back-to-top" aria-label="Volver al inicio" title="Volver al inicio">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15"/>
+    </svg>
+  </button>
+
+  <script src="script.js"></script>
+  <script>
+    // Pequeño script para el filtrado de cursos (mock funcional)
+    document.addEventListener('DOMContentLoaded', () => {
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const courses = document.querySelectorAll('.course-card');
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          // Remove active class
+          filterBtns.forEach(b => b.classList.remove('active'));
+          // Add active class
+          btn.classList.add('active');
+
+          const filter = btn.textContent.toLowerCase();
+
+          courses.forEach(course => {
+            const isVirtual = course.querySelector('.course-badge.virtual');
+            const isDiplomado = course.querySelector('.course-badge.diplomado');
+            
+            if (filter === 'todos los programas') {
+              course.style.display = 'flex';
+            } else if (filter === 'virtual' && isVirtual) {
+              course.style.display = 'flex';
+            } else if (filter === 'presencial' && !isVirtual) {
+              course.style.display = 'flex';
+            } else if (filter === 'diplomados' && isDiplomado) {
+              course.style.display = 'flex';
+            } else {
+              course.style.display = 'none';
+            }
+          });
+        });
+      });
+
+      // ==========================================
+      // WHATSAPP DYNAMIC LINKS
+      // ==========================================
+      // Cambia este número por el WhatsApp real de ING Consultores (con código de país, sin el +)
+      const WHATSAPP_NUMBER = '51999999999';
+
+      const courseBtns = document.querySelectorAll('.course-btn');
+      courseBtns.forEach(btn => {
+        if (btn.textContent.trim() === 'Más Información') {
+          const card = btn.closest('.course-card');
+          const title = card.querySelector('.course-title').textContent.trim();
+          const message = `Hola, deseo más información sobre el programa: ${title}`;
+          
+          btn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+          btn.target = '_blank';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
